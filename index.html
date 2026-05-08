@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ontor Islam's Science Solver</title>
+    <style>
+        :root {
+            --science-dark: #0f172a;
+            --science-blue: #38bdf8;
+            --science-grid: rgba(30, 41, 59, 0.5);
+            --accent-green: #22c55e;
+            --text-light: #f1f5f9;
+        }
+
+        body { 
+            font-family: 'Inter', 'Segoe UI', sans-serif; 
+            padding: 20px; 
+            /* ব্যাকগ্রাউন্ড ইমেজের ডার্কনেস কমিয়ে ০.৫ করা হয়েছে যাতে ইমেজ ফুটে ওঠে */
+            background: linear-gradient(rgba(15, 23, 42, 0.5), rgba(15, 23, 42, 0.5)), 
+                        url('22.jpg') no-repeat center center fixed;
+            background-size: cover;
+            display: flex; 
+            flex-direction: column; 
+            align-items: center;
+            color: var(--text-light);
+            min-height: 100vh;
+        }
+
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 {
+            color: var(--science-blue);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+            font-weight: 800;
+        }
+        .header p { color: #94a3b8; letter-spacing: 1px; }
+
+        .card { 
+            background: rgba(15, 23, 42, 0.6); /* স্বচ্ছতা বাড়ানো হয়েছে */
+            backdrop-filter: blur(15px); /* গ্লাস ইফেক্ট আরও গভীর করা হয়েছে */
+            -webkit-backdrop-filter: blur(15px);
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5); 
+            width: 100%; 
+            max-width: 480px; 
+            margin-bottom: 30px; 
+            border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        h2 { 
+            color: var(--science-blue); 
+            font-size: 1.2rem; 
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            border-left: 4px solid var(--science-blue);
+            padding-left: 15px;
+        }
+
+        .mode-selector { 
+            display: flex; 
+            gap: 10px; 
+            margin-bottom: 30px; 
+            background: rgba(2, 6, 23, 0.8); 
+            padding: 6px; 
+            border-radius: 8px; 
+        }
+        .mode-btn { 
+            flex: 1;
+            padding: 10px; 
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            background: transparent; 
+            color: #64748b;
+            transition: all 0.3s;
+        }
+        .mode-btn.active { 
+            background: var(--science-blue); 
+            color: var(--science-dark); 
+        }
+
+        .input-group { display: flex; gap: 12px; margin-bottom: 15px; }
+        input { 
+            width: 100%; 
+            padding: 12px; 
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid #334155; 
+            border-radius: 6px; 
+            color: white;
+            text-align: center; 
+            outline: none;
+            font-family: 'Courier New', monospace;
+        }
+        input:focus { border-color: var(--science-blue); box-shadow: 0 0 10px rgba(56, 189, 248, 0.2); }
+        
+        button.main-btn { 
+            width: 100%; 
+            padding: 14px; 
+            background: var(--science-blue); 
+            color: var(--science-dark); 
+            border: none; 
+            border-radius: 6px; 
+            font-weight: 800; 
+            cursor: pointer; 
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+        button.main-btn:hover { opacity: 0.9; transform: translateY(-2px); }
+        
+        .secondary-btn { background: var(--accent-green) !important; color: white !important; }
+        
+        .result-box { 
+            margin-top: 20px; 
+            padding: 20px; 
+            background: rgba(2, 6, 23, 0.6); 
+            border-radius: 8px; 
+            font-weight: bold; 
+            color: var(--science-blue); 
+            text-align: center; 
+            font-size: 1.4rem; 
+            border: 1px solid var(--science-grid);
+        }
+
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+            border-top: 1px solid var(--science-grid);
+            padding-top: 20px;
+            width: 100%;
+        }
+        .footer a {
+            color: var(--science-blue);
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-block;
+            margin-top: 10px;
+            border: 1px solid var(--science-blue);
+            padding: 8px 20px;
+            border-radius: 4px;
+            transition: 0.3s;
+        }
+        .footer a:hover { background: var(--science-blue); color: var(--science-dark); }
+
+        .frac { display: inline-block; vertical-align: middle; text-align: center; margin: 0 5px; }
+        .frac > span { display: block; padding: 0 3px; }
+        .frac span.bottom { border-top: 2px solid var(--science-blue); }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>ONTOR'S LAB: MATH SOLVER</h1>
+    <p>PRECISION & SCIENTIFIC COMPUTATION</p>
+</div>
+
+<div class="mode-selector">
+    <button id="decimalMode" class="mode-btn active" onclick="setMode('decimal')">DECIMAL</button>
+    <button id="fractionMode" class="mode-btn" onclick="setMode('fraction')">FRACTION</button>
+</div>
+
+<div class="card">
+    <h2>[01] POLYGON AREA</h2>
+    <div style="margin-bottom:20px; display:flex; gap:10px;">
+        <input type="number" id="pointCountInput" placeholder="POINTS (N)">
+        <button class="main-btn" style="margin-top:0; width:100px;" onclick="generateFields()">SET</button>
+    </div>
+    <div id="points-container">
+        <div class="input-group"><input type="number" class="pt-x" placeholder="x1"><input type="number" class="pt-y" placeholder="y1"></div>
+        <div class="input-group"><input type="number" class="pt-x" placeholder="x2"><input type="number" class="pt-y" placeholder="y2"></div>
+        <div class="input-group"><input type="number" class="pt-x" placeholder="x3"><input type="number" class="pt-y" placeholder="y3"></div>
+    </div>
+    <button class="main-btn secondary-btn" onclick="addPointField()">+ ADD NODE</button>
+    <button class="main-btn" onclick="calculateArea()">EXECUTE CALCULATION</button>
+    <div id="areaResult" class="result-box">AREA = 0.00</div>
+</div>
+
+<div class="card">
+    <h2>[02] VECTOR DISTANCE</h2>
+    <div class="input-group"><input type="number" id="x1" placeholder="x1"><input type="number" id="y1" placeholder="y1"></div>
+    <div class="input-group"><input type="number" id="x2" placeholder="x2"><input type="number" id="y2" placeholder="y2"></div>
+    <button class="main-btn" onclick="calculateDist()">COMPUTE DISTANCE</button>
+    <div id="distResult" class="result-box">RESULT</div>
+</div>
+
+<div class="card">
+    <h2>[03] QUADRATIC ROOTS</h2>
+    <div class="input-group">
+        <input type="number" id="coeff_a" placeholder="ax²">
+        <input type="number" id="coeff_b" placeholder="x">
+        <input type="number" id="coeff_c" placeholder="c">
+    </div>
+    <button class="main-btn" onclick="solveQuadratic()" style="background: var(--accent-green);">SOLVE EQUATION</button>
+    <div id="quadResult" class="result-box">ROOTS</div>
+</div>
+
+<div class="footer">
+    <p>Developed by <strong>Ontor Islam</strong></p>
+    <a href="https://www.facebook.com/ontor.islam.541460" target="_blank">
+        CONNECT ON FACEBOOK
+    </a>
+</div>
+
+<script>
+    let currentMode = 'decimal';
+    function setMode(mode) {
+        currentMode = mode;
+        document.getElementById('decimalMode').classList.toggle('active', mode === 'decimal');
+        document.getElementById('fractionMode').classList.toggle('active', mode === 'fraction');
+        calculateArea(); calculateDist(); solveQuadratic();
+    }
+    function getFraction(decimal) {
+        if (Number.isInteger(decimal)) return decimal;
+        let x = Math.abs(decimal), h1 = 1, h2 = 0, k1 = 0, k2 = 1, b = x;
+        do {
+            let a = Math.floor(b);
+            let aux = h1; h1 = a * h1 + h2; h2 = aux;
+            aux = k1; k1 = a * k1 + k2; k2 = aux;
+            if (b - a === 0) break;
+            b = 1 / (b - a);
+        } while (Math.abs(x - h1 / k1) > x * 1.0E-9);
+        return `<div class="frac"><span class="top">${(decimal < 0 ? -h1 : h1)}</span><span class="bottom">${k1}</span></div>`;
+    }
+    function formatOutput(val) {
+        return currentMode === 'decimal' ? (Number.isInteger(val) ? val : val.toFixed(2)) : getFraction(val);
+    }
+    function generateFields() {
+        const count = parseInt(document.getElementById('pointCountInput').value);
+        if (count < 3) return;
+        const container = document.getElementById('points-container');
+        container.innerHTML = "";
+        for (let i = 1; i <= count; i++) {
+            container.innerHTML += `<div class="input-group"><input type="number" class="pt-x" placeholder="x${i}"><input type="number" class="pt-y" placeholder="y${i}"></div>`;
+        }
+    }
+    function addPointField() {
+        const container = document.getElementById('points-container');
+        const i = container.children.length + 1;
+        const div = document.createElement('div');
+        div.className = 'input-group';
+        div.innerHTML = `<input type="number" class="pt-x" placeholder="x${i}"><input type="number" class="pt-y" placeholder="y${i}">`;
+        container.appendChild(div);
+    }
+    function calculateArea() {
+        const xCoords = document.querySelectorAll('.pt-x'), yCoords = document.querySelectorAll('.pt-y');
+        let x = [], y = [];
+        xCoords.forEach(inp => x.push(parseFloat(inp.value)));
+        yCoords.forEach(inp => y.push(parseFloat(inp.value)));
+        if (x.some(isNaN) || x.length < 3) return;
+        let area = 0;
+        for (let i = 0; i < x.length; i++) {
+            let j = (i + 1) % x.length;
+            area += x[i] * y[j] - x[j] * y[i];
+        }
+        document.getElementById('areaResult').innerHTML = "AREA = " + formatOutput(Math.abs(area) / 2);
+    }
+    function calculateDist() {
+        let x1 = parseFloat(document.getElementById('x1').value), y1 = parseFloat(document.getElementById('y1').value);
+        let x2 = parseFloat(document.getElementById('x2').value), y2 = parseFloat(document.getElementById('y2').value);
+        if (isNaN(x1) || isNaN(x2)) return;
+        document.getElementById('distResult').innerHTML = "DIST = " + formatOutput(Math.sqrt(Math.pow(x2-x1, 2) + Math.pow(y2-y1, 2)));
+    }
+    function solveQuadratic() {
+        let a = parseFloat(document.getElementById('coeff_a').value), b = parseFloat(document.getElementById('coeff_b').value), c = parseFloat(document.getElementById('coeff_c').value);
+        if (isNaN(a) || a === 0) return;
+        let d = b*b - 4*a*c;
+        if (d >= 0) {
+            let x1 = (-b + Math.sqrt(d)) / (2*a), x2 = (-b - Math.sqrt(d)) / (2*a);
+            document.getElementById('quadResult').innerHTML = d === 0 ? "x = " + formatOutput(x1) : "x1 = " + formatOutput(x1) + "<br>x2 = " + formatOutput(x2);
+        } else document.getElementById('quadResult').innerHTML = "NO REAL ROOTS";
+    }
+</script>
+
+</body>
+</html>
